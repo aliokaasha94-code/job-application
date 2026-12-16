@@ -959,13 +959,13 @@
   </main>
 
   <!-- SUCCESS MODAL -->
-  <div id="successModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+  <div id="successModal" role="dialog" aria-modal="true" aria-labelledby="successModalTitle" tabindex="-1" onclick="if(event.target===this) closeSuccessModal()" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
     <div class="luxury-card max-w-md w-full p-6 text-center space-y-4 border-gold">
       <div class="w-16 h-16 rounded-full bg-emerald-500/20 border border-emerald-500 text-emerald-400 mx-auto flex items-center justify-center shadow-lg">
         <span class="material-symbols-outlined text-[36px]">verified</span>
       </div>
       <div>
-        <h3 class="text-xl font-bold text-white">تم استلام طلب التوظيف بنجاح!</h3>
+        <h3 id="successModalTitle" class="text-xl font-bold text-white">تم استلام طلب التوظيف بنجاح!</h3>
         <p class="text-xs text-muted mt-1">شكراً لاهتمامك بالانضمام إلى فريق عمل كافيه عماد أفندي.</p>
       </div>
 
@@ -1526,11 +1526,92 @@
 
       // Show Success Modal
       localStorage.removeItem(DRAFT_KEY);
-      document.getElementById('successModal').classList.remove('hidden');
+      openSuccessModal();
+    }
+
+    const __dialogState = { active: false, prevFocus: null, inertNodes: [] };
+    const __FOCUSABLE_SEL = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+    function __getDialogFocusables(root) {
+      return Array.from(root.querySelectorAll(__FOCUSABLE_SEL)).filter((el) => {
+        if (el.disabled || el.getAttribute('aria-hidden') === 'true' || el.closest('[inert], [hidden]')) return false;
+        const st = window.getComputedStyle(el);
+        return st.display !== 'none' && st.visibility !== 'hidden' && el.getClientRects().length > 0;
+      });
+    }
+
+    function __onSuccessModalKeydown(e) {
+      if (!__dialogState.active) return;
+      const modal = document.getElementById('successModal');
+      if (!modal) return;
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
+        closeSuccessModal();
+        return;
+      }
+      if (e.key !== 'Tab') return;
+      const focusables = __getDialogFocusables(modal);
+      if (focusables.length === 0) {
+        e.preventDefault();
+        modal.focus();
+        return;
+      }
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      const active = document.activeElement;
+      if (e.shiftKey) {
+        if (!active || active === first || !modal.contains(active)) {
+          e.preventDefault();
+          last.focus();
+        }
+      } else if (!active || active === last || !modal.contains(active)) {
+        e.preventDefault();
+        first.focus();
+      }
+    }
+
+    function openSuccessModal() {
+      const modal = document.getElementById('successModal');
+      if (!modal) return;
+      __dialogState.prevFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      modal.classList.remove('hidden');
+      __dialogState.active = true;
+      __dialogState.inertNodes = [];
+      Array.from(document.body.children).forEach((child) => {
+        if (child === modal || !(child instanceof HTMLElement) || child.tagName === 'SCRIPT' || child.tagName === 'STYLE') return;
+        __dialogState.inertNodes.push({
+          el: child,
+          prevInert: child.inert,
+          prevAriaHidden: child.getAttribute('aria-hidden'),
+        });
+        child.inert = true;
+        child.setAttribute('aria-hidden', 'true');
+      });
+      document.addEventListener('keydown', __onSuccessModalKeydown, true);
+      window.requestAnimationFrame(() => {
+        if (!__dialogState.active) return;
+        const focusables = __getDialogFocusables(modal);
+        (focusables[0] || modal).focus();
+      });
     }
 
     function closeSuccessModal() {
-      document.getElementById('successModal').classList.add('hidden');
+      const modal = document.getElementById('successModal');
+      if (modal) modal.classList.add('hidden');
+      if (!__dialogState.active) return;
+      __dialogState.active = false;
+      document.removeEventListener('keydown', __onSuccessModalKeydown, true);
+      __dialogState.inertNodes.forEach(({ el, prevInert, prevAriaHidden }) => {
+        el.inert = prevInert;
+        if (prevAriaHidden === null) el.removeAttribute('aria-hidden');
+        else el.setAttribute('aria-hidden', prevAriaHidden);
+      });
+      __dialogState.inertNodes = [];
+      if (__dialogState.prevFocus && __dialogState.prevFocus.isConnected) {
+        __dialogState.prevFocus.focus();
+      }
+      __dialogState.prevFocus = null;
     }
 
     // 10. WhatsApp Interview Dispatcher (For Mr. Ibrahim)
