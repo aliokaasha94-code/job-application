@@ -241,6 +241,32 @@
         border: 1px solid #999 !important;
       }
     }
+
+    dialog#successModal {
+      border: none;
+      padding: 1rem;
+      margin: 0;
+      width: 100vw;
+      max-width: 100vw;
+      height: 100vh;
+      max-height: 100vh;
+      background: transparent;
+      color: inherit;
+      overflow: auto;
+    }
+    dialog#successModal[open] {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    dialog#successModal:not([open]) {
+      display: none;
+    }
+    dialog#successModal::backdrop {
+      background: rgba(0, 0, 0, 0.8);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+    }
   </style>
 </head>
 <body class="selection:bg-gold selection:text-black pb-24">
@@ -981,13 +1007,13 @@
   </main>
 
   <!-- SUCCESS MODAL -->
-  <div id="successModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+  <dialog id="successModal" aria-labelledby="successModalTitle" onclick="if (event.target === this) closeSuccessModal()">
     <div class="luxury-card max-w-md w-full p-6 text-center space-y-4 border-gold">
       <div class="w-16 h-16 rounded-full bg-emerald-500/20 border border-emerald-500 text-emerald-400 mx-auto flex items-center justify-center shadow-lg">
-        <span class="material-symbols-outlined text-[36px]">verified</span>
+        <span class="material-symbols-outlined text-[36px]" aria-hidden="true">verified</span>
       </div>
       <div>
-        <h3 class="text-xl font-bold text-white">تم استلام طلب التوظيف بنجاح!</h3>
+        <h3 id="successModalTitle" class="text-xl font-bold text-white">تم استلام طلب التوظيف بنجاح!</h3>
         <p class="text-xs text-muted mt-1">شكراً لاهتمامك بالانضمام إلى فريق عمل كافيه عماد أفندي.</p>
       </div>
 
@@ -1001,15 +1027,15 @@
       </p>
 
       <div class="flex gap-2 pt-2">
-        <button onclick="closeSuccessModal()" class="gold-btn flex-1 py-3 text-xs">
+        <button type="button" onclick="closeSuccessModal()" class="gold-btn flex-1 py-3 text-xs">
           حفظ وإغلاق
         </button>
-        <button onclick="switchView('admin'); closeSuccessModal();" class="ghost-btn flex-1 py-3 text-xs">
+        <button type="button" onclick="switchView('admin'); closeSuccessModal();" class="ghost-btn flex-1 py-3 text-xs">
           معاينة بصفة الإدارة
         </button>
       </div>
     </div>
-  </div>
+  </dialog>
 
   <!-- JAVASCRIPT LOGIC -->
   <script>
@@ -1548,11 +1574,17 @@
 
       // Show Success Modal
       localStorage.removeItem(DRAFT_KEY);
-      document.getElementById('successModal').classList.remove('hidden');
+      const successModal = document.getElementById('successModal');
+      if (successModal && typeof successModal.showModal === 'function' && !successModal.open) {
+        successModal.showModal();
+      }
     }
 
     function closeSuccessModal() {
-      document.getElementById('successModal').classList.add('hidden');
+      const successModal = document.getElementById('successModal');
+      if (successModal && successModal.open) {
+        successModal.close();
+      }
     }
 
     // 10. WhatsApp Interview Dispatcher (For Mr. Ibrahim)
