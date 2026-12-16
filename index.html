@@ -43,6 +43,15 @@
       box-sizing: border-box;
       font-feature-settings: "lnum" 1, "tnum" 1;
     }
+    fieldset {
+      border: 0;
+      padding: 0;
+      margin: 0;
+      min-inline-size: 0;
+    }
+    legend {
+      padding: 0;
+    }
     body {
       background-color: #000000;
       color: #F5EFE6;
@@ -360,17 +369,19 @@
             </div>
 
             <!-- العنوان بالتفصيل: سطرين -->
-            <div class="space-y-2.5">
-              <label class="block text-sm text-white font-semibold">
+            <fieldset class="space-y-2.5">
+              <legend class="block text-sm text-white font-semibold mb-1.5">
                 العنوان بالتفصيل <span class="text-amber-400">*</span>
-              </label>
+              </legend>
               <div>
+                <label class="sr-only" for="address_line1">العنوان - السطر الأول (المدينة والمنطقة)</label>
                 <input type="text" id="address_line1" name="address_line1" required class="luxury-input" placeholder="السطر الأول: (المدينة والمنطقة)" />
               </div>
               <div>
+                <label class="sr-only" for="address_line2">العنوان - السطر الثاني (الشارع والعمارة / علامة مميزة)</label>
                 <input type="text" id="address_line2" name="address_line2" required class="luxury-input" placeholder="السطر الثاني: (الشارع والعمارة / علامة مميزة)" />
               </div>
-            </div>
+            </fieldset>
 
             <!-- الرقم القومي + تاريخ الميلاد + السن -->
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -427,10 +438,10 @@
             </div>
 
             <!-- الموقف التجنيدي (للذكور) -->
-            <div>
-              <label class="block text-sm text-white font-semibold mb-2">
+            <fieldset>
+              <legend class="block text-sm text-white font-semibold mb-2">
                 الموقف التجنيدي <span class="text-amber-400">*</span>
-              </label>
+              </legend>
               <div class="grid grid-cols-3 gap-2">
                 <label class="cursor-pointer">
                   <input type="radio" name="military_status" value="completed" class="sr-only" required />
@@ -445,23 +456,25 @@
                   <div class="pill-box choice-pill">مؤجل</div>
                 </label>
               </div>
-            </div>
+            </fieldset>
 
             <!-- الوضع الدراسي -->
             <div class="pt-2">
-              <label class="block text-sm text-white font-semibold mb-2">
-                الوضع الدراسي <span class="text-amber-400">*</span>
-              </label>
-              <div class="grid grid-cols-2 gap-2 mb-3">
-                <label class="cursor-pointer">
-                  <input type="radio" name="study_status" value="graduate" class="sr-only" checked onchange="toggleStudyFields('graduate')" />
-                  <div class="pill-box choice-pill active" id="btnGrad">متفرغ / خريج</div>
-                </label>
-                <label class="cursor-pointer">
-                  <input type="radio" name="study_status" value="student" class="sr-only" onchange="toggleStudyFields('student')" />
-                  <div class="pill-box choice-pill" id="btnStudent">طالب (ما زال يدرس)</div>
-                </label>
-              </div>
+              <fieldset class="mb-3">
+                <legend class="block text-sm text-white font-semibold mb-2">
+                  الوضع الدراسي <span class="text-amber-400">*</span>
+                </legend>
+                <div class="grid grid-cols-2 gap-2">
+                  <label class="cursor-pointer">
+                    <input type="radio" name="study_status" value="graduate" class="sr-only" checked onchange="toggleStudyFields('graduate')" />
+                    <div class="pill-box choice-pill active" id="btnGrad">متفرغ / خريج</div>
+                  </label>
+                  <label class="cursor-pointer">
+                    <input type="radio" name="study_status" value="student" class="sr-only" onchange="toggleStudyFields('student')" />
+                    <div class="pill-box choice-pill" id="btnStudent">طالب (ما زال يدرس)</div>
+                  </label>
+                </div>
+              </fieldset>
 
               <!-- حقل الخريج -->
               <div id="gradFieldBlock">
@@ -512,26 +525,26 @@
               </div>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label class="block text-xs text-muted mb-1">اسم المنشأة / المكان:</label>
-                  <input type="text" name="exp_company[]" class="luxury-input" placeholder="" />
+                  <label class="block text-xs text-muted mb-1" for="exp_company_1">اسم المنشأة / المكان:</label>
+                  <input type="text" id="exp_company_1" name="exp_company[]" class="luxury-input" placeholder="" />
                 </div>
                 <div>
-                  <label class="block text-xs text-muted mb-1">المسمى الوظيفي / القسم:</label>
-                  <input type="text" name="exp_role[]" class="luxury-input" placeholder="" />
+                  <label class="block text-xs text-muted mb-1" for="exp_role_1">المسمى الوظيفي / القسم:</label>
+                  <input type="text" id="exp_role_1" name="exp_role[]" class="luxury-input" placeholder="" />
                 </div>
               </div>
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                  <label class="block text-xs text-muted mb-1">الفترة (من - إلى):</label>
-                  <input type="text" name="exp_period[]" class="luxury-input num-en" placeholder="" />
+                  <label class="block text-xs text-muted mb-1" for="exp_period_1">الفترة (من - إلى):</label>
+                  <input type="text" id="exp_period_1" name="exp_period[]" class="luxury-input num-en" placeholder="" />
                 </div>
                 <div>
-                  <label class="block text-xs text-muted mb-1">آخر راتب (ج.م):</label>
-                  <input type="number" name="exp_salary[]" class="luxury-input num-en" placeholder="" />
+                  <label class="block text-xs text-muted mb-1" for="exp_salary_1">آخر راتب (ج.م):</label>
+                  <input type="number" id="exp_salary_1" name="exp_salary[]" class="luxury-input num-en" placeholder="" />
                 </div>
                 <div>
-                  <label class="block text-xs text-muted mb-1">سبب ترك العمل:</label>
-                  <input type="text" name="exp_reason[]" class="luxury-input" placeholder="" />
+                  <label class="block text-xs text-muted mb-1" for="exp_reason_1">سبب ترك العمل:</label>
+                  <input type="text" id="exp_reason_1" name="exp_reason[]" class="luxury-input" placeholder="" />
                 </div>
               </div>
             </div>
@@ -561,22 +574,22 @@
               <span class="block text-xs font-bold text-gold-light">المرجع 1:</span>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label class="block text-xs text-muted mb-1">الاسم:</label>
-                  <input type="text" name="ref_name[]" class="luxury-input" placeholder="" />
+                  <label class="block text-xs text-muted mb-1" for="ref_name_1">الاسم:</label>
+                  <input type="text" id="ref_name_1" name="ref_name[]" class="luxury-input" placeholder="" />
                 </div>
                 <div>
-                  <label class="block text-xs text-muted mb-1">المكان / الشركة:</label>
-                  <input type="text" name="ref_company[]" class="luxury-input" placeholder="" />
+                  <label class="block text-xs text-muted mb-1" for="ref_company_1">المكان / الشركة:</label>
+                  <input type="text" id="ref_company_1" name="ref_company[]" class="luxury-input" placeholder="" />
                 </div>
               </div>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label class="block text-xs text-muted mb-1">المسمى الوظيفي:</label>
-                  <input type="text" name="ref_position[]" class="luxury-input" placeholder="" />
+                  <label class="block text-xs text-muted mb-1" for="ref_position_1">المسمى الوظيفي:</label>
+                  <input type="text" id="ref_position_1" name="ref_position[]" class="luxury-input" placeholder="" />
                 </div>
                 <div>
-                  <label class="block text-xs text-muted mb-1">رقم التليفون:</label>
-                  <input type="tel" name="ref_phone[]" class="luxury-input num-en" placeholder="" />
+                  <label class="block text-xs text-muted mb-1" for="ref_phone_1">رقم التليفون:</label>
+                  <input type="tel" id="ref_phone_1" name="ref_phone[]" class="luxury-input num-en" placeholder="" />
                 </div>
               </div>
             </div>
@@ -603,8 +616,8 @@
           <div class="space-y-4 text-sm">
             <!-- 1. هل تعمل حالياً بأي جهة أخرى؟ -->
             <div class="p-4 rounded-xl bg-[#171a22] border border-white/10 space-y-3">
-              <div class="flex items-center justify-between flex-wrap gap-2">
-                <span class="text-white font-semibold">1. هل تعمل حالياً بأي جهة أخرى؟ <span class="text-amber-400">*</span></span>
+              <fieldset class="w-full">
+                <legend class="text-white font-semibold mb-2">1. هل تعمل حالياً بأي جهة أخرى؟ <span class="text-amber-400">*</span></legend>
                 <div class="flex gap-2">
                   <label class="cursor-pointer">
                     <input type="radio" name="currently_working" value="yes" class="sr-only" onchange="handleCurrentlyWorking(true)" />
@@ -615,7 +628,7 @@
                     <div class="pill-box choice-pill py-1.5 px-4 text-xs" id="pillWorkNo">لا</div>
                   </label>
                 </div>
-              </div>
+              </fieldset>
               <div>
                 <label class="block text-xs text-muted mb-1" for="start_work_after">تستطيع بدء العمل معنا بعد:</label>
                 <input type="text" id="start_work_after" name="start_work_after" class="luxury-input text-sm" placeholder="" value="" />
@@ -623,24 +636,26 @@
             </div>
 
             <!-- 2. هل سبق لك العمل لدينا بـ "عماد أفندي"؟ -->
-            <div class="p-4 rounded-xl bg-[#171a22] border border-white/10 flex items-center justify-between flex-wrap gap-2">
-              <span class="text-white font-semibold">2. هل سبق لك العمل لدينا بـ "عماد أفندي"؟ <span class="text-amber-400">*</span></span>
-              <div class="flex gap-2">
-                <label class="cursor-pointer">
-                  <input type="radio" name="worked_at_emad" value="yes" class="sr-only" />
-                  <div class="pill-box choice-pill py-1.5 px-4 text-xs">نعم</div>
-                </label>
-                <label class="cursor-pointer">
-                  <input type="radio" name="worked_at_emad" value="no" class="sr-only" />
-                <div class="pill-box choice-pill py-1.5 px-4 text-xs">لا</div>
-                </label>
-              </div>
+            <div class="p-4 rounded-xl bg-[#171a22] border border-white/10">
+              <fieldset class="w-full">
+                <legend class="text-white font-semibold mb-2">2. هل سبق لك العمل لدينا بـ "عماد أفندي"؟ <span class="text-amber-400">*</span></legend>
+                <div class="flex gap-2">
+                  <label class="cursor-pointer">
+                    <input type="radio" name="worked_at_emad" value="yes" class="sr-only" />
+                    <div class="pill-box choice-pill py-1.5 px-4 text-xs">نعم</div>
+                  </label>
+                  <label class="cursor-pointer">
+                    <input type="radio" name="worked_at_emad" value="no" class="sr-only" />
+                    <div class="pill-box choice-pill py-1.5 px-4 text-xs">لا</div>
+                  </label>
+                </div>
+              </fieldset>
             </div>
 
             <!-- 3. هل لديك أقارب أو معارف يعملون لدينا؟ -->
             <div class="p-4 rounded-xl bg-[#171a22] border border-white/10 space-y-3">
-              <div class="flex items-center justify-between flex-wrap gap-2">
-                <span class="text-white font-semibold">3. هل لديك أقارب أو معارف يعملون لدينا؟ <span class="text-amber-400">*</span></span>
+              <fieldset class="w-full">
+                <legend class="text-white font-semibold mb-2">3. هل لديك أقارب أو معارف يعملون لدينا؟ <span class="text-amber-400">*</span></legend>
                 <div class="flex gap-2">
                   <label class="cursor-pointer">
                     <input type="radio" name="has_relatives" value="yes" class="sr-only" onchange="handleRelatives(true)" />
@@ -651,7 +666,7 @@
                     <div class="pill-box choice-pill py-1.5 px-4 text-xs" id="pillRelNo">لا</div>
                   </label>
                 </div>
-              </div>
+              </fieldset>
               <div>
                 <label class="block text-xs text-muted mb-1" for="relative_name">في حال نعم، اكتب الاسم والوظيفة:</label>
                 <input type="text" id="relative_name" name="relative_name" class="luxury-input text-sm" placeholder="" />
@@ -659,24 +674,26 @@
             </div>
 
             <!-- 4. هل أنت مدخن؟ -->
-            <div class="p-4 rounded-xl bg-[#171a22] border border-white/10 flex items-center justify-between flex-wrap gap-2">
-              <span class="text-white font-semibold">4. هل أنت مدخن؟ <span class="text-amber-400">*</span></span>
-              <div class="flex gap-2">
-                <label class="cursor-pointer">
-                  <input type="radio" name="is_smoker" value="yes" class="sr-only" />
-                  <div class="pill-box choice-pill py-1.5 px-4 text-xs">نعم</div>
-                </label>
-                <label class="cursor-pointer">
-                  <input type="radio" name="is_smoker" value="no" class="sr-only" />
-                <div class="pill-box choice-pill py-1.5 px-4 text-xs">لا</div>
-                </label>
-              </div>
+            <div class="p-4 rounded-xl bg-[#171a22] border border-white/10">
+              <fieldset class="w-full">
+                <legend class="text-white font-semibold mb-2">4. هل أنت مدخن؟ <span class="text-amber-400">*</span></legend>
+                <div class="flex gap-2">
+                  <label class="cursor-pointer">
+                    <input type="radio" name="is_smoker" value="yes" class="sr-only" />
+                    <div class="pill-box choice-pill py-1.5 px-4 text-xs">نعم</div>
+                  </label>
+                  <label class="cursor-pointer">
+                    <input type="radio" name="is_smoker" value="no" class="sr-only" />
+                    <div class="pill-box choice-pill py-1.5 px-4 text-xs">لا</div>
+                  </label>
+                </div>
+              </fieldset>
             </div>
 
             <!-- 5. هل تعاني من أي أمراض مزمنة؟ -->
             <div class="p-4 rounded-xl bg-[#171a22] border border-white/10 space-y-3">
-              <div class="flex items-center justify-between flex-wrap gap-2">
-                <span class="text-white font-semibold">5. هل تعاني من أي أمراض مزمنة؟ <span class="text-amber-400">*</span></span>
+              <fieldset class="w-full">
+                <legend class="text-white font-semibold mb-2">5. هل تعاني من أي أمراض مزمنة؟ <span class="text-amber-400">*</span></legend>
                 <div class="flex gap-2">
                   <label class="cursor-pointer">
                     <input type="radio" name="chronic_diseases" value="yes" class="sr-only" onchange="handleChronic(true)" />
@@ -687,7 +704,7 @@
                     <div class="pill-box choice-pill py-1.5 px-4 text-xs" id="pillChrNo">لا</div>
                   </label>
                 </div>
-              </div>
+              </fieldset>
               <div>
                 <label class="block text-xs text-muted mb-1" for="chronic_desc">في حال نعم، اكتب التوضيح:</label>
                 <input type="text" id="chronic_desc" name="chronic_desc" class="luxury-input text-sm" placeholder="" />
@@ -695,18 +712,20 @@
             </div>
 
             <!-- 6. الاستعداد للعمل الإضافي ومواسم الأعياد -->
-            <div class="p-4 rounded-xl bg-[#171a22] border border-white/10 flex items-center justify-between flex-wrap gap-2">
-              <span class="text-white font-semibold">6. الاستعداد للعمل الإضافي ومواسم الأعياد: <span class="text-amber-400">*</span></span>
-              <div class="flex gap-2">
-                <label class="cursor-pointer">
-                  <input type="radio" name="overtime_ready" value="agree" class="sr-only" />
-                <div class="pill-box choice-pill py-1.5 px-4 text-xs">موافق</div>
-                </label>
-                <label class="cursor-pointer">
-                  <input type="radio" name="overtime_ready" value="disagree" class="sr-only" />
-                  <div class="pill-box choice-pill py-1.5 px-4 text-xs">غير موافق</div>
-                </label>
-              </div>
+            <div class="p-4 rounded-xl bg-[#171a22] border border-white/10">
+              <fieldset class="w-full">
+                <legend class="text-white font-semibold mb-2">6. الاستعداد للعمل الإضافي ومواسم الأعياد: <span class="text-amber-400">*</span></legend>
+                <div class="flex gap-2">
+                  <label class="cursor-pointer">
+                    <input type="radio" name="overtime_ready" value="agree" class="sr-only" />
+                    <div class="pill-box choice-pill py-1.5 px-4 text-xs">موافق</div>
+                  </label>
+                  <label class="cursor-pointer">
+                    <input type="radio" name="overtime_ready" value="disagree" class="sr-only" />
+                    <div class="pill-box choice-pill py-1.5 px-4 text-xs">غير موافق</div>
+                  </label>
+                </div>
+              </fieldset>
             </div>
 
             <!-- 7. إقرار المتقدم وتوقيعه -->
@@ -810,8 +829,8 @@
         </div>
 
         <!-- 1. المظهر العام -->
-        <div>
-          <label class="block text-xs text-white font-semibold mb-1.5">المظهر العام:</label>
+        <fieldset>
+          <legend class="block text-xs text-white font-semibold mb-1.5">المظهر العام:</legend>
           <div class="grid grid-cols-2 gap-2">
             <label class="cursor-pointer">
               <input type="radio" name="eval_look" value="excellent" class="sr-only" checked />
@@ -822,11 +841,11 @@
               <div class="pill-box choice-pill py-2 text-xs">مقبول</div>
             </label>
           </div>
-        </div>
+        </fieldset>
 
         <!-- 2. اللياقة والأسلوب -->
-        <div>
-          <label class="block text-xs text-white font-semibold mb-1.5">اللياقة والأسلوب:</label>
+        <fieldset>
+          <legend class="block text-xs text-white font-semibold mb-1.5">اللياقة والأسلوب:</legend>
           <div class="grid grid-cols-2 gap-2">
             <label class="cursor-pointer">
               <input type="radio" name="eval_style" value="excellent" class="sr-only" checked />
@@ -837,11 +856,11 @@
               <div class="pill-box choice-pill py-2 text-xs">مقبول</div>
             </label>
           </div>
-        </div>
+        </fieldset>
 
         <!-- 3. الجاهزية للعمل -->
-        <div>
-          <label class="block text-xs text-white font-semibold mb-1.5">الجاهزية للعمل:</label>
+        <fieldset>
+          <legend class="block text-xs text-white font-semibold mb-1.5">الجاهزية للعمل:</legend>
           <div class="grid grid-cols-2 gap-2">
             <label class="cursor-pointer">
               <input type="radio" name="eval_readiness" value="immediate" class="sr-only" checked />
@@ -852,11 +871,11 @@
               <div class="pill-box choice-pill py-2 text-xs">يحتاج تدريب (Trial)</div>
             </label>
           </div>
-        </div>
+        </fieldset>
 
         <!-- 4. قرار المقابلة -->
-        <div>
-          <label class="block text-xs text-white font-semibold mb-1.5">قرار المقابلة:</label>
+        <fieldset>
+          <legend class="block text-xs text-white font-semibold mb-1.5">قرار المقابلة:</legend>
           <div class="grid grid-cols-3 gap-2">
             <label class="cursor-pointer">
               <input type="radio" name="eval_decision" value="accepted" class="sr-only" checked />
@@ -871,7 +890,7 @@
               <div class="pill-box choice-pill py-2 text-xs text-red-400">غير مقبول</div>
             </label>
           </div>
-        </div>
+        </fieldset>
 
         <!-- 5. ترشيح لقسم آخر + ملاحظات -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
@@ -899,16 +918,19 @@
           </h3>
         </div>
 
-        <div class="grid grid-cols-2 gap-2">
-          <label class="cursor-pointer">
-            <input type="radio" name="admin_final" value="approved" class="sr-only" checked />
-            <div class="pill-box choice-pill active py-2 text-xs text-emerald-400">معتمد</div>
-          </label>
-          <label class="cursor-pointer">
-            <input type="radio" name="admin_final" value="rejected" class="sr-only" />
-            <div class="pill-box choice-pill py-2 text-xs text-red-400">مرفوض</div>
-          </label>
-        </div>
+        <fieldset>
+          <legend class="sr-only">اعتماد الموارد البشرية / إدارة التشغيل</legend>
+          <div class="grid grid-cols-2 gap-2">
+            <label class="cursor-pointer">
+              <input type="radio" name="admin_final" value="approved" class="sr-only" checked />
+              <div class="pill-box choice-pill active py-2 text-xs text-emerald-400">معتمد</div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="admin_final" value="rejected" class="sr-only" />
+              <div class="pill-box choice-pill py-2 text-xs text-red-400">مرفوض</div>
+            </label>
+          </div>
+        </fieldset>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
@@ -1425,26 +1447,26 @@
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs text-muted mb-1">اسم المنشأة / المكان:</label>
-            <input type="text" name="exp_company[]" class="luxury-input" placeholder="" />
+            <label class="block text-xs text-muted mb-1" for="exp_company_${expCount}">اسم المنشأة / المكان:</label>
+            <input type="text" id="exp_company_${expCount}" name="exp_company[]" class="luxury-input" placeholder="" />
           </div>
           <div>
-            <label class="block text-xs text-muted mb-1">المسمى الوظيفي / القسم:</label>
-            <input type="text" name="exp_role[]" class="luxury-input" placeholder="" />
+            <label class="block text-xs text-muted mb-1" for="exp_role_${expCount}">المسمى الوظيفي / القسم:</label>
+            <input type="text" id="exp_role_${expCount}" name="exp_role[]" class="luxury-input" placeholder="" />
           </div>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
-            <label class="block text-xs text-muted mb-1">الفترة (من - إلى):</label>
-            <input type="text" name="exp_period[]" class="luxury-input num-en" placeholder="" />
+            <label class="block text-xs text-muted mb-1" for="exp_period_${expCount}">الفترة (من - إلى):</label>
+            <input type="text" id="exp_period_${expCount}" name="exp_period[]" class="luxury-input num-en" placeholder="" />
           </div>
           <div>
-            <label class="block text-xs text-muted mb-1">آخر راتب (ج.م):</label>
-            <input type="number" name="exp_salary[]" class="luxury-input num-en" placeholder="" />
+            <label class="block text-xs text-muted mb-1" for="exp_salary_${expCount}">آخر راتب (ج.م):</label>
+            <input type="number" id="exp_salary_${expCount}" name="exp_salary[]" class="luxury-input num-en" placeholder="" />
           </div>
           <div>
-            <label class="block text-xs text-muted mb-1">سبب ترك العمل:</label>
-            <input type="text" name="exp_reason[]" class="luxury-input" placeholder="" />
+            <label class="block text-xs text-muted mb-1" for="exp_reason_${expCount}">سبب ترك العمل:</label>
+            <input type="text" id="exp_reason_${expCount}" name="exp_reason[]" class="luxury-input" placeholder="" />
           </div>
         </div>
       `;
@@ -1468,22 +1490,22 @@
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs text-muted mb-1">الاسم:</label>
-            <input type="text" name="ref_name[]" class="luxury-input" placeholder="" />
+            <label class="block text-xs text-muted mb-1" for="ref_name_${refCount}">الاسم:</label>
+            <input type="text" id="ref_name_${refCount}" name="ref_name[]" class="luxury-input" placeholder="" />
           </div>
           <div>
-            <label class="block text-xs text-muted mb-1">المكان / الشركة:</label>
-            <input type="text" name="ref_company[]" class="luxury-input" placeholder="" />
+            <label class="block text-xs text-muted mb-1" for="ref_company_${refCount}">المكان / الشركة:</label>
+            <input type="text" id="ref_company_${refCount}" name="ref_company[]" class="luxury-input" placeholder="" />
           </div>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs text-muted mb-1">المسمى الوظيفي:</label>
-            <input type="text" name="ref_position[]" class="luxury-input" placeholder="" />
+            <label class="block text-xs text-muted mb-1" for="ref_position_${refCount}">المسمى الوظيفي:</label>
+            <input type="text" id="ref_position_${refCount}" name="ref_position[]" class="luxury-input" placeholder="" />
           </div>
           <div>
-            <label class="block text-xs text-muted mb-1">رقم التليفون:</label>
-            <input type="tel" name="ref_phone[]" class="luxury-input num-en" placeholder="" />
+            <label class="block text-xs text-muted mb-1" for="ref_phone_${refCount}">رقم التليفون:</label>
+            <input type="tel" id="ref_phone_${refCount}" name="ref_phone[]" class="luxury-input num-en" placeholder="" />
           </div>
         </div>
       `;

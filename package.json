@@ -1,0 +1,12 @@
+{
+  "name": "emad-afandi-job-application",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "test:a11y": "node tests/a11y.spec.mjs"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.10.2",
+    "playwright": "^1.52.0"
+  }
+}
