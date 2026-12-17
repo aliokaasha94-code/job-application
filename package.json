@@ -3,7 +3,8 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "test:a11y": "node tests/a11y.spec.mjs"
+    "test:a11y": "node tests/a11y.spec.mjs",
+    "test:focus": "node tests/focus-occlusion.spec.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.10.2",
