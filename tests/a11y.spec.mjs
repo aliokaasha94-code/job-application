@@ -40,9 +40,24 @@ function startStaticServer(dir) {
   });
 }
 
+const AXE_RULES = [
+  'label',
+  'select-name',
+  'form-field-multiple-labels',
+  'aria-input-field-name',
+  'bypass',
+  'region',
+  'landmark-one-main',
+  'landmark-no-duplicate-main',
+  'page-has-heading-one',
+  'heading-order',
+  'th-has-data-cells',
+  'scope-attr-valid'
+];
+
 async function runAxe(page, label) {
   const results = await new AxeBuilder({ page })
-    .withRules(['label', 'select-name', 'form-field-multiple-labels', 'aria-input-field-name'])
+    .withRules(AXE_RULES)
     .analyze();
   if (results.violations.length > 0) {
     console.error(`[FAIL] ${label} had ${results.violations.length} axe violation(s):`);
@@ -55,6 +70,26 @@ async function runAxe(page, label) {
     return results.violations.length;
   }
   console.log(`[PASS] ${label}: 0 violations`);
+  return 0;
+}
+
+async function verifySkipLink(page, label) {
+  await page.keyboard.press('Tab');
+  const isSkipFocused = await page.evaluate(() => {
+    const active = document.activeElement;
+    return Boolean(active && active.matches('a.skip-link[href="#main-content"]'));
+  });
+  if (!isSkipFocused) {
+    console.error(`[FAIL] ${label}: first Tab did not focus a.skip-link[href="#main-content"]`);
+    return 1;
+  }
+  await page.keyboard.press('Enter');
+  const mainFocused = await page.evaluate(() => document.activeElement?.id === 'main-content');
+  if (!mainFocused) {
+    console.error(`[FAIL] ${label}: activating skip link did not move focus to #main-content`);
+    return 1;
+  }
+  console.log(`[PASS] ${label}: skip link focuses #main-content`);
   return 0;
 }
 
@@ -71,7 +106,8 @@ try {
   const page = await context.newPage();
   await page.goto(`${baseUrl}/index.html`, { waitUntil: 'domcontentloaded' });
 
-  // 1. Applicant view (initial)
+  // 1. Applicant view (initial) + skip link check
+  totalViolations += await verifySkipLink(page, 'job-application: index.html');
   totalViolations += await runAxe(page, 'job-application: Applicant View (initial)');
 
   // 2. Dynamically cloned experience & reference cards
@@ -123,6 +159,11 @@ try {
   } else {
     console.log(`[PASS] All ${radioAudit.totalGroups} radio groups use <fieldset> and <legend>`);
   }
+
+  // 5. Preview mockup page
+  await page.goto(`${baseUrl}/preview_mockup.html`, { waitUntil: 'domcontentloaded' });
+  totalViolations += await verifySkipLink(page, 'job-application: preview_mockup.html');
+  totalViolations += await runAxe(page, 'job-application: preview_mockup.html');
 } finally {
   await browser.close();
   server.close();
