@@ -350,7 +350,7 @@
               <label class="block text-sm text-white font-semibold mb-1.5" for="applied_position">
                 الوظيفة المتقدم لها <span class="text-amber-400">*</span>
               </label>
-              <input type="text" id="applied_position" name="applied_position" required class="luxury-input" placeholder="" />
+              <input type="text" id="applied_position" name="applied_position" autocomplete="organization-title" required class="luxury-input" placeholder="" />
             </div>
 
             <!-- 2. الراتب المتوقع + تاريخ التقديم -->
@@ -391,7 +391,7 @@
               <label class="block text-sm text-white font-semibold mb-1.5" for="full_name">
                 الاسم رباعي (كما بالبطاقة) <span class="text-amber-400">*</span>
               </label>
-              <input type="text" id="full_name" name="full_name" required class="luxury-input" placeholder="" />
+              <input type="text" id="full_name" name="full_name" autocomplete="name" required class="luxury-input" placeholder="" />
             </div>
 
             <!-- العنوان بالتفصيل: سطرين -->
@@ -401,11 +401,11 @@
               </legend>
               <div>
                 <label class="sr-only" for="address_line1">العنوان - السطر الأول (المدينة والمنطقة)</label>
-                <input type="text" id="address_line1" name="address_line1" required class="luxury-input" placeholder="السطر الأول: (المدينة والمنطقة)" />
+                <input type="text" id="address_line1" name="address_line1" autocomplete="address-line1" required class="luxury-input" placeholder="السطر الأول: (المدينة والمنطقة)" />
               </div>
               <div>
                 <label class="sr-only" for="address_line2">العنوان - السطر الثاني (الشارع والعمارة / علامة مميزة)</label>
-                <input type="text" id="address_line2" name="address_line2" required class="luxury-input" placeholder="السطر الثاني: (الشارع والعمارة / علامة مميزة)" />
+                <input type="text" id="address_line2" name="address_line2" autocomplete="address-line2" required class="luxury-input" placeholder="السطر الثاني: (الشارع والعمارة / علامة مميزة)" />
               </div>
             </fieldset>
 
@@ -426,7 +426,7 @@
                 <label class="block text-sm text-white font-semibold mb-1.5" for="birth_date">
                   تاريخ الميلاد <span class="text-amber-400">*</span>
                 </label>
-                <input type="text" id="birth_date" name="birth_date" maxlength="14" required class="luxury-input num-en tracking-wider font-semibold" placeholder="  /  / 20" oninput="handleBirthDateInput(this.value)" />
+                <input type="text" id="birth_date" name="birth_date" autocomplete="bday" maxlength="14" required class="luxury-input num-en tracking-wider font-semibold" placeholder="  /  / 20" oninput="handleBirthDateInput(this.value)" />
               </div>
 
               <div>
@@ -444,7 +444,7 @@
                   رقم الموبايل <span class="text-amber-400">*</span>
                 </label>
                 <div class="relative">
-                  <input type="tel" id="mobile_number" name="mobile_number" maxlength="11" required class="luxury-input num-en font-semibold pl-20" placeholder="" oninput="handleMobileInput(this.value)" />
+                  <input type="tel" id="mobile_number" name="mobile_number" autocomplete="tel" maxlength="11" required class="luxury-input num-en font-semibold pl-20" placeholder="" oninput="handleMobileInput(this.value)" />
                   <span id="carrierBadge" class="hidden absolute left-2 top-1/2 -translate-y-1/2 text-[10px] font-bold px-2 py-0.5 rounded-md border text-gold-light bg-black/60 border-gold/30">شبكة</span>
                 </div>
               </div>
@@ -459,7 +459,7 @@
                     <span>نفس رقم الموبايل</span>
                   </label>
                 </div>
-                <input type="tel" id="whatsapp_number" name="whatsapp_number" required class="luxury-input num-en font-semibold" placeholder="" />
+                <input type="tel" id="whatsapp_number" name="whatsapp_number" autocomplete="tel" required class="luxury-input num-en font-semibold" placeholder="" />
               </div>
             </div>
 
@@ -763,7 +763,7 @@
                 <label class="block text-xs text-white font-semibold mb-1" for="applicant_signature">
                   توقيع / اسم مقدم الطلب ثلاثياً (إقرار إلكتروني رسمي) <span class="text-amber-400">*</span>
                 </label>
-                <input type="text" id="applicant_signature" name="applicant_signature" required class="luxury-input text-sm" placeholder="" oninput="handleSignatureInput(this.value)" />
+                <input type="text" id="applicant_signature" name="applicant_signature" autocomplete="name" required class="luxury-input text-sm" placeholder="" oninput="handleSignatureInput(this.value)" />
                 <div id="signaturePreviewCard" class="hidden mt-2.5 p-3.5 rounded-xl bg-black/60 border border-gold/40 flex items-center justify-between shadow-lg">
                   <div>
                     <span class="text-[10px] text-muted block mb-0.5">المعاينة الرسمية للتوقيع الرقمي المعتمد:</span>
@@ -1054,10 +1054,21 @@
       }
     }
 
-    // Manual Birth Date Formatter (DD / MM / YYYY)
+    // Manual Birth Date Formatter (DD / MM / YYYY) + browser autofill normalization
     function handleBirthDateInput(val) {
-      // If user types numbers manually without National ID
-      let clean = val.replace(/[^0-9]/g, '');
+      let clean;
+      const isoMatch = typeof val === 'string' && val.match(/^\s*(\d{4})\s*[-/.]\s*(\d{1,2})\s*[-/.]\s*(\d{1,2})\s*$/);
+      const dmyMatch = typeof val === 'string' && val.match(/^\s*(\d{1,2})\s*[-/.]\s*(\d{1,2})\s*[-/.]\s*(\d{4})\s*$/);
+      if (isoMatch) {
+        const [, y, m, d] = isoMatch;
+        clean = `${d.padStart(2, '0')}${m.padStart(2, '0')}${y}`;
+      } else if (dmyMatch) {
+        const [, d, m, y] = dmyMatch;
+        clean = `${d.padStart(2, '0')}${m.padStart(2, '0')}${y}`;
+      } else {
+        // If user types numbers manually without National ID
+        clean = String(val || '').replace(/[^0-9]/g, '');
+      }
       if (clean.length > 8) clean = clean.substring(0, 8);
       
       let formatted = '';
