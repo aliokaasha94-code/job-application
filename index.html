@@ -39,9 +39,23 @@
   </script>
 
   <style>
+    :root {
+      --control-border-default: #78716C;
+      --control-border-strong: #8C857B;
+      --control-border-gold: rgba(212, 175, 55, 0.65);
+      --control-border-emerald: rgba(34, 197, 94, 0.65);
+      --control-border-danger: #F87171;
+    }
     * {
       box-sizing: border-box;
       font-feature-settings: "lnum" 1, "tnum" 1;
+    }
+    button:focus-visible,
+    a:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible {
+      outline: 2px solid #d4af37;
+      outline-offset: 2px;
     }
     fieldset {
       border: 0;
@@ -85,18 +99,20 @@
       width: 100%;
       height: 52px;
       background-color: #171a22;
-      border: 1px solid rgba(212, 175, 55, 0.28);
+      border: 1px solid var(--control-border-gold);
       border-radius: 12px;
       color: #FFFFFF;
       padding: 0 16px;
       font-size: 14.5px;
       transition: all 0.2s ease-in-out;
     }
-    .luxury-input:focus {
-      outline: none;
+    .luxury-input:focus,
+    .luxury-input:focus-visible {
+      outline: 2px solid transparent;
+      outline-offset: 2px;
       border-color: #d4af37;
       background-color: #1b1f28;
-      box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.20), 0 0 16px rgba(212, 175, 55, 0.18);
+      box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.35), 0 0 16px rgba(212, 175, 55, 0.18);
     }
     .luxury-input::placeholder {
       color: #6B7280;
@@ -136,7 +152,7 @@
 
     .ghost-btn {
       background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(212, 175, 55, 0.3);
+      border: 1px solid var(--control-border-gold);
       color: #f1dd9a;
       border-radius: 12px;
       padding: 10px 18px;
@@ -164,12 +180,18 @@
       padding: 11px 14px;
       border-radius: 12px;
       background: #171a22;
-      border: 1px solid rgba(212, 175, 55, 0.25);
+      border: 1px solid var(--control-border-gold);
       color: #9CA3AF;
       font-size: 13.5px;
       font-weight: 600;
       transition: all 0.18s;
       user-select: none;
+    }
+    input[type="radio"]:focus-visible + .pill-box,
+    input[type="checkbox"]:focus-visible + .pill-box {
+      outline: 2px solid #d4af37;
+      outline-offset: 2px;
+      border-color: #d4af37;
     }
     .choice-pill:hover {
       border-color: rgba(212, 175, 55, 0.6);
