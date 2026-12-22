@@ -16,6 +16,28 @@
   <link rel="stylesheet" href="./assets/styles.css" />
 
   <style>
+    :root {
+      --header-offset: 72px;
+      --bottom-nav-offset: 0px;
+      --fab-safe-offset: 0px;
+    }
+    @media (max-width: 639px) {
+      :root {
+        --header-offset: 102px;
+      }
+    }
+    html {
+      scroll-padding-top: var(--header-offset);
+      scroll-padding-bottom: max(var(--bottom-nav-offset), var(--fab-safe-offset));
+    }
+    a,
+    button,
+    input,
+    select,
+    textarea,
+    [tabindex] {
+      scroll-margin-block: var(--header-offset) max(var(--bottom-nav-offset), var(--fab-safe-offset));
+    }
     * {
       box-sizing: border-box;
       font-feature-settings: "lnum" 1, "tnum" 1;
@@ -35,6 +57,7 @@
       font-family: 'Cairo', system-ui, sans-serif;
       min-height: 100vh;
       overflow-x: hidden;
+      overflow-x: clip;
     }
     
     /* Ambient Glow */
@@ -1579,6 +1602,40 @@
     function saveAdminDecision() {
       alert('تم اعتماد وحفظ القرار الإداري للمتقدم بنجاح!');
     }
+
+    // 11. Dynamic scroll-padding token sync for sticky top bar (WCAG 2.2 SC 2.4.11 / Technique C43)
+    (function initStickyHeaderOffsetObserver() {
+      const header = document.querySelector('header.top-bar');
+      if (!header) return;
+
+      const BUFFER_PX = 12;
+      let lastOffsetPx = null;
+      let rafId = 0;
+
+      const syncHeaderOffset = () => {
+        rafId = 0;
+        const height = header.getBoundingClientRect().height;
+        const nextOffsetPx = height > 0 ? Math.ceil(height) + BUFFER_PX : 0;
+        if (nextOffsetPx !== lastOffsetPx) {
+          lastOffsetPx = nextOffsetPx;
+          document.documentElement.style.setProperty('--header-offset', `${nextOffsetPx}px`);
+        }
+      };
+
+      const scheduleSync = () => {
+        if (!rafId) {
+          rafId = window.requestAnimationFrame(syncHeaderOffset);
+        }
+      };
+
+      syncHeaderOffset();
+
+      if (typeof ResizeObserver !== 'undefined') {
+        const observer = new ResizeObserver(scheduleSync);
+        observer.observe(header);
+      }
+      window.addEventListener('resize', scheduleSync, { passive: true });
+    })();
   </script>
 <!-- DRAFT RECOVERY TOAST -->
   <div id="draftToast" class="hidden fixed bottom-5 right-5 z-50 bg-[#12151c]/95 backdrop-blur-md border border-gold/40 text-white px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3 text-xs animate-bounce">
