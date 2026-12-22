@@ -104,7 +104,32 @@ let totalViolations = 0;
 try {
   const context = await browser.newContext();
   const page = await context.newPage();
+
+  const cdnRequests = [];
+  let stylesStatus = null;
+  page.on('request', (req) => {
+    if (req.url().includes('cdn.tailwindcss.com')) {
+      cdnRequests.push(req.url());
+    }
+  });
+  page.on('response', (res) => {
+    if (res.url().endsWith('/assets/styles.css')) {
+      stylesStatus = res.status();
+    }
+  });
+
   await page.goto(`${baseUrl}/index.html`, { waitUntil: 'domcontentloaded' });
+
+  if (cdnRequests.length > 0) {
+    console.error('[FAIL] Unexpected request(s) to cdn.tailwindcss.com:', cdnRequests);
+    totalViolations += cdnRequests.length;
+  }
+  if (stylesStatus !== 200) {
+    console.error(`[FAIL] Expected ./assets/styles.css to load with HTTP 200, got ${stylesStatus}`);
+    totalViolations += 1;
+  } else {
+    console.log('[PASS] Static ./assets/styles.css loaded (HTTP 200) with 0 cdn.tailwindcss.com requests');
+  }
 
   // 1. Applicant view (initial) + skip link check
   totalViolations += await verifySkipLink(page, 'job-application: index.html');
