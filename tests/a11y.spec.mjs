@@ -45,6 +45,7 @@ const AXE_RULES = [
   'select-name',
   'form-field-multiple-labels',
   'aria-input-field-name',
+  'autocomplete-valid',
   'bypass',
   'region',
   'landmark-one-main',
@@ -93,6 +94,45 @@ async function verifySkipLink(page, label) {
   return 0;
 }
 
+const PERSONAL_INPUT_AUTOCOMPLETE = {
+  '#applied_position': 'organization-title',
+  '#full_name': 'name',
+  '#address_line1': 'address-line1',
+  '#address_line2': 'address-line2',
+  '#birth_date': 'bday',
+  '#mobile_number': 'tel',
+  '#whatsapp_number': 'tel',
+  '#applicant_signature': 'name'
+};
+
+async function assertAutocompleteTokens(page, label, expectedMap) {
+  const failures = await page.evaluate((map) => {
+    const errs = [];
+    for (const [selector, expected] of Object.entries(map)) {
+      const el = document.querySelector(selector);
+      if (!el) {
+        errs.push(`${selector}: element not found`);
+        continue;
+      }
+      const actual = (el.getAttribute('autocomplete') || '').trim();
+      if (!actual || actual.toLowerCase() === 'off' || actual !== expected) {
+        errs.push(`${selector}: expected autocomplete="${expected}", got "${actual || '(missing)'}"`);
+      }
+    }
+    return errs;
+  }, expectedMap);
+
+  if (failures.length > 0) {
+    console.error(`[FAIL] ${label} autocomplete token check failed:`);
+    for (const f of failures) {
+      console.error(`  - ${f}`);
+    }
+    return failures.length;
+  }
+  console.log(`[PASS] ${label}: all ${Object.keys(expectedMap).length} personal-data autocomplete tokens verified`);
+  return 0;
+}
+
 const { server, baseUrl } = await startStaticServer(rootDir);
 const browser = await chromium.launch({
   executablePath: process.env.CHROME_PATH || undefined,
@@ -134,6 +174,37 @@ try {
   // 1. Applicant view (initial) + skip link check
   totalViolations += await verifySkipLink(page, 'job-application: index.html');
   totalViolations += await runAxe(page, 'job-application: Applicant View (initial)');
+  totalViolations += await assertAutocompleteTokens(
+    page,
+    'job-application: Applicant View',
+    PERSONAL_INPUT_AUTOCOMPLETE
+  );
+
+  // Verify browser autofill formats on birth_date (ISO YYYY-MM-DD and DD/MM/YYYY)
+  const bdayAutofillCheck = await page.evaluate(() => {
+    const input = document.getElementById('birth_date');
+    const ageInput = document.getElementById('age');
+    const results = [];
+    for (const sample of ['1995-08-14', '14/08/1995']) {
+      input.value = sample;
+      window.handleBirthDateInput(input.value);
+      results.push({
+        sample,
+        formatted: input.value,
+        age: ageInput.value
+      });
+    }
+    return results;
+  });
+  for (const r of bdayAutofillCheck) {
+    const parsedAge = Number(r.age);
+    if (r.formatted !== '14 / 08 / 1995' || !Number.isFinite(parsedAge) || parsedAge < 18) {
+      console.error('[FAIL] birth_date autofill check failed:', r);
+      totalViolations += 1;
+    } else {
+      console.log(`[PASS] birth_date autofill ("${r.sample}") -> "${r.formatted}", age=${r.age}`);
+    }
+  }
 
   // 2. Dynamically cloned experience & reference cards
   await page.evaluate(() => {
