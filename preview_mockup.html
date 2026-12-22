@@ -244,10 +244,41 @@
         height: 80vh;
       }
     }
+    .skip-link {
+      position: fixed;
+      inset-block-start: 0.75rem;
+      inset-inline-start: 0.75rem;
+      z-index: 9999;
+      padding: 0.65rem 1.1rem;
+      border-radius: 0.75rem;
+      background: #d4af37;
+      color: #0a0a0c;
+      font-weight: 800;
+      font-size: 0.875rem;
+      text-decoration: none;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      transform: translateY(-200%);
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    .skip-link:focus,
+    .skip-link:focus-visible {
+      transform: translateY(0);
+      clip-path: none;
+      outline: 3px solid #ffffff;
+      outline-offset: 2px;
+    }
+    #main-content {
+      scroll-margin-top: 5.5rem;
+    }
+    #main-content:focus {
+      outline: none;
+    }
   </style>
 </head>
 <body>
-  <div class="bg-glow"></div>
+  <a class="skip-link" href="#main-content">تخطي إلى المحتوى الرئيسي</a>
+  <div class="bg-glow" aria-hidden="true"></div>
 
   <!-- CONTROLLER -->
   <header class="controller">
@@ -296,7 +327,7 @@
   </header>
 
   <!-- STAGE -->
-  <main class="stage">
+  <main id="main-content" tabindex="-1" class="stage">
     <div class="frame-wrapper mobile" id="frameWrapper">
       <iframe id="viewFrame" src="preview/screen_step1.html" title="شاشة المعاينة"></iframe>
     </div>
